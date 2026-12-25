@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -28,28 +28,29 @@ const CENTRE = "50% 55%";
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const pop = (t: number) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2; // overshoots a little, then settles
 
-function Flying({ thing: [src, x, y, turn, w], open, n }: { thing: Thing; open: MotionValue<number>; n: number }) {
+function Flying({ thing: [src, x, y, turn, w], open, n, calm }: { thing: Thing; open: MotionValue<number>; n: number; calm: boolean }) {
   // Each thing leaves the bag a beat after the last one.
-  const t = useTransform(open, (v) => pop(clamp((v - n * 0.09) / (1 - 3 * 0.09))));
+  const t = useTransform(open, (v) => (calm ? 1 : pop(clamp((v - n * 0.09) / (1 - 3 * 0.09)))));
   const transform = useTransform(t, (v) => `translate(-50%, -50%) translate(${x * v}vw, ${y * v}svh) rotate(${turn * v - 70 * (1 - v)}deg) scale(${0.15 + 0.85 * v})`);
   return (
     <motion.div aria-hidden="true" style={{ transform, width: `${w}vw` }} className="absolute top-[55%] left-1/2 aspect-square max-w-44 will-change-transform">
-      <div className="bob relative size-full" style={{ animationDelay: `${n * -0.8}s` }}><Image src={`/${src}.webp`} alt="" fill sizes="34vw" className="object-contain" /></div>
+      <div className="bob relative size-full" style={{ animationDelay: `${n * -0.8}s` }}><Image src={`/${src}.webp`} alt="" fill loading="eager" sizes="(min-width: 768px) 1px, 34vw" className="object-contain" /></div>
     </motion.div>
   );
 }
 
-function World({ panel: { mood, dark }, i, at, enter, on }: { panel: MoodPanel; i: number; at: MotionValue<number>; enter: MotionValue<number>; on: boolean }) {
+function World({ panel: { mood, dark }, i, at, enter, on, calm }: { panel: MoodPanel; i: number; at: MotionValue<number>; enter: MotionValue<number>; on: boolean; calm: boolean }) {
   // 0 while hidden behind the bag, 1 once this mood fills the screen. The first one opens as the section arrives.
   const open = useTransform([at, enter], ([a, e]: number[]) => (i === 0 ? clamp((e - 0.45) / 0.5) : clamp((a - i + 0.28) / 0.5)));
-  const clipPath = useTransform(open, (v) => (i === 0 ? "none" : `circle(${v * 88}% at ${CENTRE})`));
-  const rise = useTransform(open, (v) => `translateY(${(1 - pop(clamp((v - 0.25) / 0.75))) * 105}%)`);
-  const fade = useTransform(open, [0.6, 1], [0, 1]);
+  const clipPath = useTransform(open, (v) => (i === 0 || calm ? "none" : `circle(${v * 88}% at ${CENTRE})`));
+  const opacity = useTransform(open, (v) => (calm && i > 0 ? v : 1));
+  const rise = useTransform(open, (v) => `translateY(${calm ? 0 : (1 - pop(clamp((v - 0.25) / 0.75))) * 105}%)`);
+  const fade = useTransform(open, (v) => (calm ? 1 : clamp((v - 0.6) / 0.4)));
   const look = LOOK[mood.id];
   return (
-    <motion.div inert={!on} style={{ clipPath }} className={`absolute inset-0 ${look.skin}`}>
+    <motion.div inert={!on} style={{ clipPath, opacity }} className={`absolute inset-0 ${look.skin}`}>
       {dark && mood.id === "night-out" ? <span className="absolute top-[55%] left-1/2 size-[66vw] max-h-[42svh] max-w-[42svh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime" /> : null}
-      {THINGS[mood.id].map((thing, n) => <Flying key={n} thing={thing} open={open} n={n} />)}
+      {THINGS[mood.id].map((thing, n) => <Flying key={n} thing={thing} open={open} n={n} calm={calm} />)}
       <div className="absolute inset-x-4 top-[7.25rem]">
         <h2 className="display text-[min(14.5vw,7.4svh)]">{mood.name.split(" ").map((w, n) => <span key={n} className="mr-[0.22em] inline-block overflow-hidden pb-[0.12em] align-top"><motion.span style={{ transform: rise }} className="inline-block">{w}</motion.span></span>)}</h2>
       </div>
@@ -71,9 +72,11 @@ function Bar({ i, at, name, on, go }: { i: number; at: MotionValue<number>; name
 }
 
 // Phones only. The bag stays put while you scroll and each mood bursts open from behind it.
+// With Reduce Motion on, the moods fade into each other instead: nothing flies, grows or tilts.
 export function MoodScene({ panels }: { panels: MoodPanel[] }) {
   const box = useRef<HTMLElement>(null);
   const [now, setNow] = useState(0);
+  const calm = useReducedMotion() ?? false;
   const last = panels.length;
   const { scrollYProgress } = useScroll({ target: box, offset: ["start start", "end end"] });
   const { scrollYProgress: arriving } = useScroll({ target: box, offset: ["start end", "start start"] });
@@ -84,6 +87,7 @@ export function MoodScene({ panels }: { panels: MoodPanel[] }) {
 
   // The bag squashes just before each burst, then springs up and leans the other way.
   const transform = useTransform([at, enter], ([a, e]: number[]) => {
+    if (calm) return "translate(-50%, -50%)";
     const i = Math.round(a);
     const near = i > 0 && i < last ? clamp(1 - Math.abs(a - i + 0.12) / 0.22) : 0;
     const from = LOOK[panels[Math.max(0, Math.min(last - 1, i - 1))].mood.id].tilt;
@@ -95,16 +99,16 @@ export function MoodScene({ panels }: { panels: MoodPanel[] }) {
   const go = (i: number) => {
     const el = box.current!;
     const step = (el.offsetHeight - window.innerHeight) / last;
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + step * (i + (i ? 0.4 : 0.02)), behavior: "smooth" });
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + step * (i + (i ? 0.4 : 0.02)), behavior: calm ? "auto" : "smooth" });
   };
   const photos = [...new Set(panels.map((p) => p.photo))];
 
   return (
     <section ref={box} aria-label="Shop by mood" className="relative hidden scene:block" style={{ height: `${100 + STEP * last}svh` }}>
       <div className="sticky top-0 h-svh overflow-hidden">
-        {panels.map((p, i) => <World key={p.mood.id} panel={p} i={i} at={at} enter={enter} on={i === now} />)}
+        {panels.map((p, i) => <World key={p.mood.id} panel={p} i={i} at={at} enter={enter} on={i === now} calm={calm} />)}
         <motion.div style={{ transform }} className="pointer-events-none absolute top-[55%] left-1/2 h-[min(44svh,82vw)] w-[72vw] origin-bottom will-change-transform">
-          {photos.map((src) => <Image key={src} src={src} alt="" fill sizes="72vw" className={`object-contain drop-shadow-[0_18px_16px_rgb(20_8_4/0.4)] transition-opacity duration-300 ${panels[now].photo === src ? "opacity-100" : "opacity-0"}`} />)}
+          {photos.map((src) => <Image key={src} src={src} alt="" fill loading="eager" sizes="(min-width: 900px) 50vw, 96vw" className={`object-contain drop-shadow-[0_18px_16px_rgb(20_8_4/0.4)] transition-opacity duration-300 ${panels[now].photo === src ? "opacity-100" : "opacity-0"}`} />)}
         </motion.div>
         <nav aria-label="Moods" className={`absolute inset-x-4 top-[4.25rem] flex gap-1.5 transition-colors duration-300 ${/text-white/.test(LOOK[panels[now].mood.id].skin) ? "text-white" : "text-choc"}`}>
           {panels.map((p, i) => <Bar key={p.mood.id} i={i} at={at} name={p.mood.name} on={i === now} go={() => go(i)} />)}

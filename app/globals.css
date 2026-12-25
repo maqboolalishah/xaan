@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* Side-by-side layouts need a wide window; portrait tablets get the phone layout. */
-/* Upright phones, for people who are fine with motion. */
-@custom-variant scene (@media (max-width: 767px) and (min-height: 481px) and (prefers-reduced-motion: no-preference));
+/* Upright phones. */
+@custom-variant scene (@media (max-width: 767px) and (min-height: 481px));
 @custom-variant wide (@media (min-width: 900px) and (min-aspect-ratio: 5/4));
 
 @theme {
