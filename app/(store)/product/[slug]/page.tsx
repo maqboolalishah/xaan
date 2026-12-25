@@ -4,6 +4,7 @@ import { ProductCard } from "@/components/store/product-card";
 import { ProductView } from "@/components/store/product-view";
 import { dropOf } from "@/lib/drops";
 import { rs } from "@/lib/format";
+import { SITE } from "@/lib/site";
 import { getShop } from "@/lib/store-data";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ colour?: string | string[] }> };
@@ -25,10 +26,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const charm = product.category === "charm";
   const more = catalog.filter((p) => p.id !== product.id && !p.locked && (p.category === "charm") === charm)
     .sort((a, b) => b.moods.filter((m) => product.moods.includes(m)).length - a.moods.filter((m) => product.moods.includes(m)).length).slice(0, 4);
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const ld = {
-    "@context": "https://schema.org", "@type": "Product", name: product.name, description: product.description, brand: { "@type": "Brand", name: "XAAN" }, image: product.colours.flatMap((c) => c.photos).map((p) => site + p),
-    offers: { "@type": "Offer", price: product.price, priceCurrency: "PKR", url: `${site}/product/${slug}`, availability: `https://schema.org/${item.locked ? "PreOrder" : product.colours.some((c) => c.stock > 0) ? "InStock" : "OutOfStock"}` },
+    "@context": "https://schema.org", "@type": "Product", name: product.name, description: product.description, brand: { "@type": "Brand", name: "XAAN" }, image: product.colours.flatMap((c) => c.photos).map((p) => SITE + p),
+    offers: { "@type": "Offer", price: product.price, priceCurrency: "PKR", url: `${SITE}/product/${slug}`, availability: `https://schema.org/${item.locked ? "PreOrder" : product.colours.some((c) => c.stock > 0) ? "InStock" : "OutOfStock"}` },
   };
   return (
     <>

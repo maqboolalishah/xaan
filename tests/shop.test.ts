@@ -7,6 +7,7 @@ import { featuredDrop } from "../lib/drops";
 import { createLocalSource } from "../lib/data/local";
 import { saleNote } from "../lib/format";
 import { seed } from "../lib/data/seed";
+import { createShowcaseSource } from "../lib/data/showcase";
 import type { DataSource } from "../lib/data/source";
 import { checkoutSchema, productSchema } from "../lib/schemas";
 import { makeSession, passwordMatches, sessionIsValid } from "../lib/session";
@@ -126,6 +127,18 @@ describe("volume one", () => {
     const items = toCatalog(products.map((p) => (p.id === "pack" ? { ...p, dropId: "old" } : p)), drops);
     expect(featuredDrop(drops, items)?.item.id).toBe("night");
     expect(featuredDrop(drops.slice(0, 1), items)?.item.id).toBe("pack");
+  });
+});
+
+describe("showcase, for hosts that can't keep files", () => {
+  it("shows the shop, keeps its dates still and refuses to save", async () => {
+    const show = createShowcaseSource();
+    expect((await show.listProducts()).some((p) => p.name === "The Night Pack")).toBe(true);
+    expect(await show.listDrops()).toEqual(await show.listDrops());
+    await expect(show.createOrder(order("night", "black"))).rejects.toThrow("database");
+    await expect(show.subscribe("a@b.co", "x")).rejects.toThrow("database");
+    await expect(show.saveUpload("a.webp", Buffer.from(""))).rejects.toThrow();
+    expect((await show.adminGetProduct("night"))!.colours[0].stock).toBe(30);
   });
 });
 

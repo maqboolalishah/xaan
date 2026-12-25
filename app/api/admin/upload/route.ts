@@ -1,12 +1,14 @@
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { isAdmin } from "@/lib/auth";
-import { data } from "@/lib/data";
+import { SHOWCASE, data } from "@/lib/data";
+import { NOT_SAVING } from "@/lib/data/showcase";
 
 const MAX = 20 * 1024 * 1024;
 
 export async function POST(request: Request) {
   if (!(await isAdmin())) return Response.json({ error: "Please sign in again." }, { status: 401 });
+  if (SHOWCASE) return Response.json({ error: NOT_SAVING }, { status: 503 });
   if (Number(request.headers.get("content-length") ?? 0) > MAX) return Response.json({ error: "That photo is over 20 MB." }, { status: 413 });
   const bytes = Buffer.from(await request.arrayBuffer());
   if (bytes.length > MAX) return Response.json({ error: "That photo is over 20 MB." }, { status: 413 });

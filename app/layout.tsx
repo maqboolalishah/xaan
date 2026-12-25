@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist } from "next/font/google";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], axes: ["wdth", "opsz"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:4500"),
+  metadataBase: new URL(SITE),
   title: { default: "XAAN | Loud bags for full lives", template: "%s | XAAN" },
   description: "Loud bags for full lives, made in Pakistan. Volume 1 is out now. Cash on delivery all over the country.",
   openGraph: { siteName: "XAAN", type: "website", images: ["/og.jpg"] },

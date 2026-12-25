@@ -21,17 +21,19 @@ const newest = <T extends { createdAt: string }>(a: T, b: T) => b.createdAt.loca
 
 // Keeps the whole shop in one JSON file. Writes run one at a time and replace the file
 // in a single step, so two orders can't take the same last bag and a crash can't corrupt it.
-export function createLocalSource(dir: string, first: () => Store = volumeOne): DataSource {
+export function createLocalSource(dir: string, first: () => Store = volumeOne, disk?: { open: () => Promise<Store | null>; save: (s: Store) => Promise<void> }): DataSource {
   const file = path.join(dir, "store.json");
   let queue: Promise<unknown> = Promise.resolve();
 
   async function save(store: Store) {
+    if (disk) return disk.save(store);
     await mkdir(dir, { recursive: true });
     const tmp = `${file}.${randomUUID()}.tmp`;
     await writeFile(tmp, JSON.stringify(store, null, 2));
     await rename(tmp, file);
   }
   async function open(): Promise<Store | null> {
+    if (disk) return disk.open();
     try {
       return JSON.parse(await readFile(file, "utf8"));
     } catch (e) {
@@ -156,6 +158,7 @@ export function createLocalSource(dir: string, first: () => Store = volumeOne): 
     adminListSubscribers: async () => (await read()).subscribers.sort(newest),
     adminSaveSettings: (input) => write((s) => void (s.settings = input)),
     saveUpload: async (name, bytes) => {
+      if (disk) throw new Error("Uploads need real storage.");
       await mkdir(path.join(dir, "uploads"), { recursive: true });
       await writeFile(path.join(dir, "uploads", name), bytes);
       return `/uploads/${name}`;
