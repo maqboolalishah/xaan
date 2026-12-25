@@ -3,6 +3,7 @@
 import { createContext, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { CatalogItem } from "@/lib/catalog";
 import type { Settings } from "@/lib/types";
+import type { ChatLine } from "@/lib/whatsapp";
 
 export interface Line { p: string; c: string; q: number }
 
@@ -38,7 +39,9 @@ const wishes = stored<string>("xaan-wishlist");
 export type Panel = "cart" | "search" | "menu" | null;
 interface Shop {
   catalog: CatalogItem[];
-  settings: Pick<Settings, "shippingFee" | "freeShippingOver">;
+  settings: Pick<Settings, "shippingFee" | "freeShippingOver" | "whatsapp">;
+  ordersOpen: boolean; // false while there is no database to keep orders in
+  chatLines: ChatLine[]; // the cart as a WhatsApp order, or empty if something in it is short on stock
   lines: { line: Line; item: CatalogItem; colour: CatalogItem["colours"][number] }[];
   count: number;
   subtotal: number;
@@ -53,7 +56,7 @@ interface Shop {
 const Ctx = createContext<Shop | null>(null);
 export const useShop = () => useContext(Ctx)!;
 
-export function ShopProvider({ catalog, settings, children }: { catalog: CatalogItem[]; settings: Shop["settings"]; children: ReactNode }) {
+export function ShopProvider({ catalog, settings, ordersOpen, children }: { catalog: CatalogItem[]; settings: Shop["settings"]; ordersOpen: boolean; children: ReactNode }) {
   const raw = useSyncExternalStore(cart.subscribe, cart.get, cart.server);
   const wishlist = useSyncExternalStore(wishes.subscribe, wishes.get, wishes.server);
   const [panel, setPanel] = useState<Panel>(null);
@@ -67,7 +70,8 @@ export function ShopProvider({ catalog, settings, children }: { catalog: Catalog
     });
     const max = (p: string, c: string) => Math.min(20, catalog.find((x) => x.id === p)?.colours.find((x) => x.id === c)?.stock ?? 0);
     return {
-      catalog, settings, lines, wishlist, panel, setPanel,
+      catalog, settings, ordersOpen, lines, wishlist, panel, setPanel,
+      chatLines: lines.some((l) => l.colour.stock < l.line.q) ? [] : lines.map(({ line, item, colour }) => ({ name: item.name, colour: item.category === "charm" ? undefined : colour.name, price: item.price, qty: line.q })),
       count: lines.reduce((n, l) => n + l.line.q, 0),
       subtotal: lines.reduce((n, l) => n + l.line.q * l.item.price, 0),
       add(more, open = true) {
@@ -84,7 +88,7 @@ export function ShopProvider({ catalog, settings, children }: { catalog: Catalog
       clear: () => cart.set([]),
       toggleWish: (id) => wishes.set(wishes.get().includes(id) ? wishes.get().filter((x) => x !== id) : [...wishes.get(), id]),
     };
-  }, [raw, wishlist, catalog, settings, panel]);
+  }, [raw, wishlist, catalog, settings, ordersOpen, panel]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

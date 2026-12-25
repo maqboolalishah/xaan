@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { placeOrder } from "@/app/actions/store";
 import { rs } from "@/lib/format";
+import { deliveryFee } from "@/lib/whatsapp";
 import { CartLines } from "./panels";
 import { useShop } from "./shop-provider";
 
@@ -18,7 +19,7 @@ export function CheckoutForm({ cod, bank, deliveryDays }: { cod: boolean; bank: 
   const [busy, start] = useTransition();
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
-  const shipping = settings.freeShippingOver > 0 && subtotal >= settings.freeShippingOver ? 0 : settings.shippingFee;
+  const shipping = deliveryFee(subtotal, settings);
 
   if (done) return <p role="status" className="display text-4xl">Order placed. Opening it now.</p>;
   if (!lines.length) return <><p className="text-lg">Your cart is empty, so there&apos;s nothing to check out yet.</p><Link href="/shop" className="btn mt-6 bg-lime">Shop bags</Link></>;

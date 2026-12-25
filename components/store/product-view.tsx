@@ -11,6 +11,7 @@ import { Photo } from "../ui/photo";
 import { Countdown } from "./countdown";
 import { NewsletterForm } from "./newsletter-form";
 import { useShop } from "./shop-provider";
+import { WhatsAppOrder } from "./whatsapp-order";
 
 // Pale colours sit on cocoa, dark ones on lime, so the bag always pops.
 function stageFor(hex: string) {
@@ -105,6 +106,7 @@ export function ProductView({ product: p, start, drop, delivery, pay, returns, c
                 </fieldset>
               ) : null}
               <button onClick={buy} disabled={soldOut} className="btn mt-7 h-16 w-full bg-choc text-lg text-white hover:bg-cocoa">{buyLabel}</button>
+              {soldOut ? null : <WhatsAppOrder className="mt-3 bg-milk hover:bg-lime" lines={[{ name: p.name, colour: charm ? undefined : colour.name, price: p.price, qty: 1 }, ...picked.map((c) => ({ name: c.name, price: c.price, qty: 1 }))]} />}
               {!soldOut && colour.stock <= 5 ? <p className="mt-3 text-center text-[15px] font-semibold">Only {colour.stock} left in {colour.name}.</p> : null}
             </>
           )}

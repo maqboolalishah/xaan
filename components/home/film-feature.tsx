@@ -1,11 +1,11 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { CatalogItem } from "@/lib/catalog";
 import { FilmToggle } from "../heroes/hero-film";
+import { useAutoplay } from "../use-autoplay";
 
 // XAAN's own reel, cut down to a silent loop: the shots with template text are out, and so is the music,
 // which is only cleared for Instagram. To change it, replace the files in /public/film and this link.
@@ -14,20 +14,7 @@ const REEL = "https://www.instagram.com/reel/DUvg-pHAh04/";
 export function FilmFeature({ item }: { item: CatalogItem }) {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
-  const reduce = useReducedMotion();
-
-  // Loads and plays only while it is on screen. Once someone presses pause, it stays paused.
-  const held = useRef(false);
-  useEffect(() => {
-    const v = video.current;
-    if (!v || reduce) return;
-    const seen = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) v.pause();
-      else if (!held.current) v.play().catch(() => {}); // refused in low-power mode; the still and the button stay
-    }, { threshold: 0.25 });
-    seen.observe(v);
-    return () => seen.disconnect();
-  }, [reduce]);
+  useAutoplay(video);
 
   return (
     <section aria-labelledby="film" className="overflow-hidden bg-choc text-white">
@@ -54,7 +41,7 @@ export function FilmFeature({ item }: { item: CatalogItem }) {
             >
               <source src="/film/live.mp4" type="video/mp4" />
             </video>
-            <span onClickCapture={() => { held.current = playing; }} className="absolute right-4 bottom-4 rounded-full bg-choc/70"><FilmToggle video={video} playing={playing} name="film" /></span>
+            <span className="absolute right-4 bottom-4 rounded-full bg-choc/70"><FilmToggle video={video} playing={playing} name="film" /></span>
           </div>
           <Still src="/film/back.webp" alt="Person seen from behind, wearing the bag on both shoulders" className="-translate-y-14" />
         </div>

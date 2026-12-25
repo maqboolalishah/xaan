@@ -9,6 +9,7 @@ import { Photo } from "../ui/photo";
 import { Sheet } from "../ui/sheet";
 import { NAV } from "./header";
 import { useShop } from "./shop-provider";
+import { WhatsAppOrder } from "./whatsapp-order";
 
 export function CartLines() {
   const { lines, setQty } = useShop();
@@ -16,7 +17,7 @@ export function CartLines() {
     <ul className="flex flex-col gap-5">
       {lines.map(({ line, item, colour }) => (
         <li key={`${line.p}/${line.c}`} className="flex gap-4">
-          <Link href={`/product/${item.slug}?colour=${colour.id}`} className="relative block size-24 shrink-0 overflow-hidden rounded-2xl bg-milk"><Photo src={colour.photo} alt="" sizes="96px" /></Link>
+          <Link aria-label={item.name} href={`/product/${item.slug}?colour=${colour.id}`} className="relative block size-24 shrink-0 overflow-hidden rounded-2xl bg-milk"><Photo src={colour.photo} alt="" sizes="96px" /></Link>
           <div className="flex min-w-0 flex-1 flex-col justify-between">
             <div className="flex justify-between gap-3">
               <div><p className="font-semibold">{item.name}</p>{item.category !== "charm" ? <p className="text-sm">{colour.name}</p> : null}</div>
@@ -39,7 +40,8 @@ export function CartLines() {
 }
 
 function CartPanel() {
-  const { lines, subtotal, settings, catalog, add, setPanel } = useShop();
+  const { lines, chatLines, subtotal, settings, ordersOpen, catalog, add, setPanel } = useShop();
+  const chat = Boolean(settings.whatsapp && chatLines.length);
   const left = settings.freeShippingOver - subtotal;
   const charm = catalog.find((c) => c.category === "charm" && c.colours[0].stock > 0 && !lines.some((l) => l.item.id === c.id));
   if (!lines.length)
@@ -64,7 +66,10 @@ function CartPanel() {
       <div className="px-5 pt-4 pb-5 shadow-[0_-12px_24px_-16px_rgb(42_22_16/0.35)] md:px-8 md:pb-8">
         {settings.freeShippingOver ? <p className="mb-3 text-sm">{left > 0 ? `${rs(left)} more and delivery is free.` : "Delivery is free on this order."}</p> : null}
         <p className="mb-4 flex items-baseline justify-between font-semibold">Subtotal <span className="display text-3xl">{rs(subtotal)}</span></p>
-        <Link href="/checkout" onClick={() => setPanel(null)} className="btn w-full bg-choc text-white">Check out <ArrowRight size={18} /></Link>
+        <div className="grid gap-2.5">
+          {ordersOpen || !chat ? <Link href="/checkout" onClick={() => setPanel(null)} className="btn w-full bg-choc text-white">Check out <ArrowRight size={18} /></Link> : null}
+          {chat ? <WhatsAppOrder lines={chatLines} className={ordersOpen ? "bg-milk hover:bg-lime" : "bg-choc text-white hover:bg-cocoa"} /> : null}
+        </div>
       </div>
     </>
   );

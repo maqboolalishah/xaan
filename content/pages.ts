@@ -22,6 +22,7 @@ export const pages = {
     title: "Questions, answered",
     intro: "The things people ask before they buy.",
     sections: [
+      ...(s.whatsapp ? [["Can I order on WhatsApp?", "Yes. Tap Order on WhatsApp on a bag or in your cart. Your order is already written, so just add your name and address and send it."] as [string, string]] : []),
       ["How do I pay?", `By ${pay(s)}.`],
       ["How long does delivery take?", `${s.deliveryDays}, anywhere in Pakistan. ${fee(s)}`],
       ["Can I return a bag?", s.returnDays ? `Yes, within ${s.returnDays} days, as long as it's unused and still has its tags.` : "Only if it arrives damaged or isn't what you ordered."],
@@ -45,7 +46,7 @@ export const pages = {
     title: "Privacy",
     intro: "What we keep, why we keep it, and how to have it removed.",
     sections: [
-      ["When you order", "We keep your name, phone, address and email (if you give it) so we can deliver your order and help if something goes wrong."],
+      ["When you order", "We keep your name, phone, address and email (if you give it) so we can deliver your order and help if something goes wrong." + (s.whatsapp ? " If you order on WhatsApp, your messages also pass through WhatsApp, under its own privacy policy." : "")],
       ["When you join the list", "We keep your email to tell you about drops and restocks. Ask us to take you off at any time."],
       ["On your device", "Your cart and wishlist are saved in your browser only. This site has no advertising or tracking cookies."],
       ["Who sees it", "Only us, and the courier who needs your name, phone and address to deliver. We don't sell your details."],

@@ -1,19 +1,15 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
 import { Pause, Play } from "lucide-react";
-import { useEffect, type RefObject } from "react";
+import type { RefObject } from "react";
+import { useAutoplay } from "../use-autoplay";
 
 // The film behind the hero. To change it, replace /public/hero/skate.mp4 (wide, no sound needed, about 1 MB)
 // and /public/hero/skate.webp (its first frame).
 // The film is already graded in chocolate. Shade at the top and bottom keeps the menu and buttons easy to read,
 // and a warm light in the middle lifts the bag off it.
 export function HeroFilm({ video, onChange }: { video: RefObject<HTMLVideoElement | null>; onChange: (playing: boolean) => void }) {
-  const reduce = useReducedMotion();
-
-  useEffect(() => {
-    if (!reduce) video.current?.play().catch(() => {}); // some phones refuse in low-power mode; the still stays
-  }, [reduce, video]);
+  useAutoplay(video);
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -41,6 +37,7 @@ export function HeroFilm({ video, onChange }: { video: RefObject<HTMLVideoElemen
 export function FilmToggle({ video, playing, name = "background video" }: { video: RefObject<HTMLVideoElement | null>; playing: boolean; name?: string }) {
   return (
     <button
+      data-film-toggle
       aria-label={`${playing ? "Pause" : "Play"} ${name}`}
       onClick={() => (playing ? video.current?.pause() : video.current?.play())}
       className="grid size-11 place-items-center rounded-full border border-white/50 transition-colors hover:bg-white hover:text-choc"

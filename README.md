@@ -38,7 +38,7 @@ The "Live your life." film is `public/film/live.mp4`, cut from the brand's Insta
 
 ## Before going live
 
-1. **Connect a database.** Hosts like Vercel don't keep local files. Until there is one, the site runs there as a showcase: every page works, but orders, sign-ups and admin edits are politely refused (`SHOWCASE` in `lib/data/index.ts`, make it false once the database is in). Write one file that implements `lib/data/source.ts` (copy the rules in `lib/data/local.ts`, and make `createOrder` a single database transaction) and swap it in `lib/data/index.ts`. Uploaded photos go through `saveUpload` in the same file.
+1. **Connect a database.** Hosts like Vercel don't keep local files. Until there is one, the site runs there as a showcase: every page works, but online orders, sign-ups and admin edits are politely refused, and the cart sends orders to WhatsApp instead (`SHOWCASE` in `lib/data/index.ts`, make it false once the database is in). Write one file that implements `lib/data/source.ts` (copy the rules in `lib/data/local.ts`, and make `createOrder` a single database transaction) and swap it in `lib/data/index.ts`. Uploaded photos go through `saveUpload` in the same file.
 2. Set `ADMIN_PASSWORD` (long) and `NEXT_PUBLIC_SITE_URL` on the host.
 3. Replace the sample products, prices, sizes, stock and photos.
 4. Read the pages in `content/pages.ts`. Have the privacy page and terms checked.

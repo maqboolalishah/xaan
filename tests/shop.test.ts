@@ -10,6 +10,7 @@ import { seed } from "../lib/data/seed";
 import { createShowcaseSource } from "../lib/data/showcase";
 import type { DataSource } from "../lib/data/source";
 import { checkoutSchema, productSchema } from "../lib/schemas";
+import { chatLink, orderMessage } from "../lib/whatsapp";
 import { makeSession, passwordMatches, sessionIsValid } from "../lib/session";
 
 let dir: string;
@@ -169,5 +170,21 @@ describe("admin session", () => {
     expect(sessionIsValid(t, "secret", 8 * 86_400_000)).toBe(false);
     expect(sessionIsValid(`9${t}`, "secret", 1000)).toBe(false);
     expect(sessionIsValid(undefined, "secret")).toBe(false);
+  });
+});
+
+describe("WhatsApp orders", () => {
+  const fees = { shippingFee: 250, freeShippingOver: 10000 };
+  const bag = { name: "The Night Pack", colour: "Lights Off", price: 3000, qty: 1 };
+  it("writes the bag, the charms and the right total", () => {
+    const text = orderMessage([bag, { name: "Truck Art", price: 350, qty: 2 }], fees);
+    expect(text).toContain("1 x The Night Pack (Lights Off): Rs 3,000\n2 x Truck Art: Rs 700");
+    expect(text).toContain("Delivery: Rs 250\nTotal: Rs 3,950");
+    const url = new URL(chatLink("923001234567", text));
+    expect(url.pathname).toBe("/923001234567");
+    expect(url.searchParams.get("text")).toBe(text);
+  });
+  it("drops the delivery fee on big orders", () => {
+    expect(orderMessage([{ ...bag, qty: 4 }], fees)).toContain("Delivery: free\nTotal: Rs 12,000");
   });
 });
