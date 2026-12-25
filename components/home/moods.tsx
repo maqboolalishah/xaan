@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useShop } from "../store/shop-provider";
 import { Photo } from "../ui/photo";
+import { MoodScene } from "./mood-scene";
 import { MOODS } from "@/lib/types";
 
 const skin = ["bg-lime text-choc", "bg-choc text-white", "bg-milk text-choc", "bg-cocoa text-white"];
@@ -23,7 +24,9 @@ export function Moods() {
   });
   if (!panels.length) return null;
   return (
-    <section aria-label="Shop by mood" className="flex flex-col md:h-[min(46rem,88svh)] md:flex-row">
+    <>
+    <MoodScene panels={panels.map(({ mood, colour }) => ({ mood, photo: colour.photo, dark: parseInt(colour.hex.slice(1, 3), 16) < 60 }))} />
+    <section aria-label="Shop by mood" className="flex flex-col scene:hidden md:h-[min(46rem,88svh)] md:flex-row">
       {panels.map(({ mood, i, colour }, n) => (
         <Link
           key={mood.id}
@@ -42,5 +45,6 @@ export function Moods() {
         </Link>
       ))}
     </section>
+    </>
   );
 }

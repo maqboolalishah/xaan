@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 /* Side-by-side layouts need a wide window; portrait tablets get the phone layout. */
+/* Upright phones, for people who are fine with motion. */
+@custom-variant scene (@media (max-width: 767px) and (min-height: 481px) and (prefers-reduced-motion: no-preference));
 @custom-variant wide (@media (min-width: 900px) and (min-aspect-ratio: 5/4));
 
 @theme {
@@ -68,3 +70,6 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+@keyframes bob { 50% { transform: translateY(-7%) rotate(3deg); } }
+.bob { animation: bob 3.6s ease-in-out infinite; }
