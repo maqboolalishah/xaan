@@ -1,0 +1,54 @@
+# XAAN
+
+Online store and admin for XAAN bags. Next.js 16, Tailwind 4, Motion. No database yet: everything is saved in the `.data` folder on this computer.
+
+## Run it
+
+```bash
+npm install
+npm run dev -- -p 4500
+```
+
+- Store: http://localhost:4500
+- Admin: http://localhost:4500/admin. The password is `ADMIN_PASSWORD` in `.env.local`. Change it there and restart.
+
+`npm test` runs the shop rules (stock, orders, drops, sign-in).
+
+## Everyday jobs, all in the admin
+
+| Job | Where |
+| --- | --- |
+| Add a bag or charm, photos, colours, stock, price | Products |
+| Plan a launch with a countdown | Drops, then pick the drop on the product |
+| Move an order along, mark it paid, message the customer | Orders |
+| See who joined the email list | Email list |
+| Homepage bag and headline, delivery fee, bank details, WhatsApp, socials | Settings |
+
+Photos: PNG with a transparent background looks best. To start again with the sample shop, stop the server and delete `.data`.
+
+## Volume 1
+
+The shop opens with one bag, The Night Pack. The other six sample bags are hidden, not deleted: open one in Products and tick "Show in the shop" to bring it back. With one bag, the grids show close-ups from `public/details` (listed in `components/store/bag-grid.tsx`). With two or more they go back to normal by themselves.
+
+The hero film is `public/hero/skate.mp4`, with its first frame in `skate.webp`. Swap both files to change it. It is a free clip from Mixkit.
+
+"Made in Pakistan" is the swing tag in `components/made-in.tsx`, and it is also in the footer and on every bag's page.
+
+## Before going live
+
+1. **Connect a database.** Hosts like Vercel don't keep local files, so orders and photos would be lost. Write one file that implements `lib/data/source.ts` (copy the rules in `lib/data/local.ts`, and make `createOrder` a single database transaction) and swap it in `lib/data/index.ts`. Uploaded photos go through `saveUpload` in the same file.
+2. Set `ADMIN_PASSWORD` (long) and `NEXT_PUBLIC_SITE_URL` on the host.
+3. Replace the sample products, prices, sizes, stock and photos.
+4. Read the pages in `content/pages.ts`. Have the privacy page and terms checked.
+5. Fill in Settings: WhatsApp, email, socials, bank details.
+6. Emails and SMS are not sent yet (order confirmations, drop alerts).
+
+## Where things are
+
+- `app/(store)`, `components/store`, `components/home`, `components/heroes`: the shop
+- `app/admin`, `components/admin`, `app/actions/admin.ts`: the admin, kept apart so it can become its own app
+- `components/wordmark.tsx`: the logo. `lib/looks.ts` and `public/lookbook`: the lookbook
+- `components/home/charm-bar.tsx`: charm positions are matched to the Satchel photo. Adjust `hooks` if you change that photo.
+- `design-source`: original cut-outs and the scripts that recoloured them
+
+Sample bag and lookbook photos are from Unsplash (free licence), edited.
