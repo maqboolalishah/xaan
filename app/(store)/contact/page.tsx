@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { phone } from "@/lib/format";
 import { getShop } from "@/lib/store-data";
 
 export const metadata: Metadata = { title: "Contact", alternates: { canonical: "/contact" } };
 export default async function Page() {
   const { settings: s } = await getShop();
   const ways = [
-    s.whatsapp && ["WhatsApp", `+${s.whatsapp}`, `https://wa.me/${s.whatsapp}`],
+    s.whatsapp && ["WhatsApp", phone(s.whatsapp), `https://wa.me/${s.whatsapp}`],
     s.email && ["Email", s.email, `mailto:${s.email}`],
     s.instagram && ["Instagram", `@${s.instagram}`, `https://instagram.com/${s.instagram}`],
     s.tiktok && ["TikTok", `@${s.tiktok}`, `https://tiktok.com/@${s.tiktok}`],

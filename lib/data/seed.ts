@@ -2,7 +2,8 @@ import type { Colour, Product } from "../types";
 import type { Store } from "./local";
 
 // Sample products, with every design the site was built around. Names, prices, sizes and stock are
-// made up, and photos are recoloured stock images. Replace them all from /admin.
+// made up, and photos are recoloured stock images, except The Night Pack, which is the real bag.
+// Charm types and prices follow what sells in Pakistan; their pictures are illustrations. Replace them all from /admin.
 const LOOK = {
   lime: ["Sour Lime", "#c3e41a"],
   chocolate: ["Dark Cocoa", "#4a281a"],
@@ -67,19 +68,19 @@ export function seed(now = Date.now()): Store {
       ...base, id: "night", slug: "the-night-pack", name: "The Night Pack", tagline: "All black. No comment.",
       description: "The Pack with the lights off. Same room and same laptop sleeve, in one deep black.",
       category: "backpack", moods: ["night-out", "weekend"], price: 10900, size: "30 × 42 × 16 cm", litres: 22, fitsLaptop: true, dropId: "after-dark", createdAt: at(0),
-      colours: [{ id: "black", name: "Lights Off", hex: "#17151c", stock: 30, photos: ["/bags/night.webp", "/details/handle.webp", "/details/zip.webp", "/details/pocket.webp", "/details/side.webp"] }],
-      details: ["Padded laptop sleeve", "Front zip pocket", "Two side pockets"],
+      colours: [{ id: "black", name: "Lights Off", hex: "#17151c", stock: 30, photos: ["/bags/night-front.webp", "/bags/night-angle.webp", "/bags/night-side.webp", "/details/logo.webp", "/details/top-handle.webp", "/details/inside.webp", "/details/sleeve.webp", "/details/back-pocket.webp"] }],
+      details: ["Big front zip pocket", "Hidden zip pocket on the back", "Zip pocket inside", "Laptop sleeve with a strap", "Side pockets", "XAAN mark on the front"],
     },
     ...([
-      ["bear", "Cocoa Bear", "#5b2f1e", "He has seen things."],
-      ["star", "Lime Star", "#c8f01e", "For the overachievers."],
-      ["heart", "Chocolate Heart", "#5b2f1e", "Not edible. We checked."],
-      ["flower", "Milk Flower", "#f4efe6", "Never needs watering."],
-      ["bolt", "Lime Bolt", "#c8f01e", "Looks fast standing still."],
-      ["x", "Milk X", "#f4efe6", "X marks the bag."],
-    ] as const).map(([id, name, hex, tagline], i): Product => ({
-      ...base, id: `charm-${id}`, slug: `charm-${id}`, name, tagline, description: "A puffy little charm on a gold-tone ball chain. Clips onto any strap, buckle or zip.",
-      category: "charm", moods: [], price: 450, size: "6 cm", litres: 0, createdAt: at(-20 - i),
+      ["truck", "Truck Art", "#c4122f", 350, "6 cm", "Horn please.", "Every colour off the back of a Pakistani truck, small enough for a zip."],
+      ["cherry", "Crochet Cherry", "#d61e2c", 400, "8 cm", "Always in season.", "Two crochet cherries and a leaf, in soft cotton yarn."],
+      ["pompom", "Lime Pompom", "#c8f01e", 300, "8 cm", "Pet it. Everyone will.", "One very round, very fluffy faux fur ball."],
+      ["tassel", "Marigold Tassel", "#f4961e", 300, "10 cm", "Shaadi season, all year.", "Silky threads in genda phool orange, with a gold-tone bead on top."],
+      ["daisy", "Crochet Daisy", "#f4efe6", 250, "7 cm", "Never needs watering.", "A puffy crochet daisy with a sunny middle."],
+      ["bear", "Cocoa Bear", "#5b2f1e", 600, "6 cm", "He has seen things.", "A glossy little bear with a serious face."],
+    ] as const).map(([id, name, hex, price, size, tagline, about], i): Product => ({
+      ...base, id: `charm-${id}`, slug: `charm-${id}`, name, tagline, description: `${about} Comes on a gold-tone ball chain that clips onto any strap or zip.`,
+      category: "charm", moods: [], price, size, litres: 0, createdAt: at(-20 - i),
       colours: [{ id: "one", name, hex, stock: 40, photos: [`/charms/${id}.webp`] }], details: ["Gold-tone ball chain", "Clips onto any XAAN bag"],
     })),
   ];
@@ -107,7 +108,7 @@ export function volumeOne(now = Date.now()): Store {
     products: s.products.map((p): Product =>
       p.id === "night" ? { ...p, ...NIGHT, dropId: "volume-1" } : p.category === "charm" ? p : { ...p, status: "draft" }),
     drops: [{ id: "volume-1", name: "Volume 1", blurb: "One bag, one colour. This is where XAAN starts.", startsAt: new Date(now).toISOString() }],
-    settings: { ...s.settings, heroProductId: "night", announcement: "New Year sale: 20% off. Cash on delivery all over Pakistan.", saleName: "New Year sale" },
+    settings: { ...s.settings, heroProductId: "night", announcement: "New Year sale: 20% off. Cash on delivery all over Pakistan.", saleName: "New Year sale", whatsapp: "923466626451", instagram: "xaan_0fficial" },
   };
 }
 const NIGHT = {

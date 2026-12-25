@@ -48,7 +48,7 @@ The hero film is `public/hero/skate.mp4`, with its first frame in `skate.webp`. 
 - `app/(store)`, `components/store`, `components/home`, `components/heroes`: the shop
 - `app/admin`, `components/admin`, `app/actions/admin.ts`: the admin, kept apart so it can become its own app
 - `components/wordmark.tsx`: the logo. `lib/looks.ts` and `public/lookbook`: the lookbook
-- `components/home/charm-bar.tsx`: charm positions are matched to the Satchel photo. Adjust `hooks` if you change that photo.
+- `components/home/charm-bar.tsx`: charm positions are matched to each bag photo. Adjust `hooks` in `FITS` if you change The Night Pack's front photo.
 - `design-source`: original cut-outs and the scripts that recoloured them
 
 Sample bag and lookbook photos are from Unsplash (free licence), edited.

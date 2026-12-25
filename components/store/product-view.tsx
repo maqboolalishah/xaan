@@ -49,13 +49,13 @@ export function ProductView({ product: p, start, drop, delivery, pay, returns, c
           <div className="relative aspect-square lg:aspect-auto lg:h-full">
             <AnimatePresence initial={false}>
               <motion.div key={photo} className="absolute inset-0" initial={{ x: "70%", rotate: 14, opacity: 0 }} animate={{ x: 0, rotate: 0, opacity: 1 }} exit={{ x: "-70%", rotate: -14, opacity: 0 }} transition={{ type: "spring", stiffness: 110, damping: 18 }}>
-                <Photo src={photo} alt={`${p.name} in ${colour.name}`} sizes="(min-width: 1024px) 56vw, 100vw" preload pad="p-[9%]" />
+                <Photo src={photo} alt={`${p.name} in ${colour.name}`} sizes="(min-width: 1024px) 56vw, 100vw" preload pad={colour.photos.length > 1 ? "px-[9%] pt-[6%] pb-[19%] lg:pt-[5%] lg:pb-28" : "p-[9%]"} />
               </motion.div>
             </AnimatePresence>
           </div>
           {colour.photos.length > 1 ? (
-            <ul className="absolute bottom-4 left-4 flex gap-2">
-              {colour.photos.map((src, i) => <li key={src}><button aria-label={`Photo ${i + 1}`} aria-pressed={i === shot} onClick={() => setShot(i)} className={`relative block size-16 overflow-hidden rounded-xl bg-white ${i === shot ? "ring-3 ring-choc" : ""}`}><Photo src={src} alt="" sizes="64px" pad="p-1" /></button></li>)}
+            <ul className="absolute inset-x-4 bottom-4 flex gap-1.5 md:gap-2">
+              {colour.photos.map((src, i) => <li key={src} className="max-w-16 flex-1"><button aria-label={`Photo ${i + 1}`} aria-pressed={i === shot} onClick={() => setShot(i)} className={`relative block aspect-square w-full overflow-hidden rounded-xl bg-white ${i === shot ? "ring-3 ring-choc" : ""}`}><Photo src={src} alt="" sizes="64px" pad="p-1" /></button></li>)}
             </ul>
           ) : null}
         </div>
@@ -93,13 +93,13 @@ export function ProductView({ product: p, start, drop, delivery, pay, returns, c
             <>
               {charms.length ? (
                 <fieldset className="mt-6">
-                  <legend className="text-[15px]">Clip on a charm, {rs(charms[0].price)} each</legend>
+                  <legend className="text-[15px]">Clip on a charm</legend>
                   <div className="mt-2 flex gap-2">
                     {charms.map((c) => { const on = extras.includes(c.id); return (
-                      <button key={c.id} aria-pressed={on} aria-label={c.name} title={c.name} onClick={() => setExtras((x) => (on ? x.filter((y) => y !== c.id) : [...x, c.id]))} className={`relative size-16 rounded-2xl transition-colors active:scale-95 ${on ? "bg-choc" : "bg-milk hover:bg-lime"}`}>
+                      <div key={c.id} className="text-center"><button aria-pressed={on} aria-label={`${c.name}, ${rs(c.price)}`} title={c.name} onClick={() => setExtras((x) => (on ? x.filter((y) => y !== c.id) : [...x, c.id]))} className={`relative size-16 rounded-2xl transition-colors active:scale-95 ${on ? "bg-choc" : "bg-milk hover:bg-lime"}`}>
                         <Photo src={c.colours[0].photo} alt="" sizes="64px" pad="p-2.5" />
                         {on ? <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-lime ring-2 ring-white"><Check size={12} strokeWidth={3} /></span> : null}
-                      </button>
+                      </button><span aria-hidden="true" className="mt-0.5 block text-[13px]">{rs(c.price)}</span></div>
                     ); })}
                   </div>
                 </fieldset>

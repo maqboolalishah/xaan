@@ -20,8 +20,8 @@ const LOOK: Record<Mood, { skin: string; btn: string; tilt: number }> = {
 type Thing = [src: string, x: number, y: number, turn: number, w: number];
 const THINGS: Record<Mood, Thing[]> = {
   campus: [["items/laptop", -29, -17, -14, 33], ["items/book", 32, -15, 14, 23], ["items/headphones", -35, 9, -16, 25], ["items/bottle", 40, 13, 12, 13]],
-  "night-out": [["items/lipstick", -33, -15, -18, 14], ["items/phone", 36, -15, 16, 17], ["charms/heart", -36, 7, -12, 21], ["charms/star", 37, 15, 16, 22]],
-  errands: [["items/snacks", -32, -16, -14, 22], ["charms/flower", 33, -16, 12, 22], ["items/bottle", -37, 9, -10, 13], ["items/phone", 37, 9, 14, 14]],
+  "night-out": [["items/lipstick", -33, -15, -18, 14], ["items/phone", 36, -15, 16, 17], ["charms/truck", -36, 7, -12, 21], ["charms/pompom", 37, 15, 16, 22]],
+  errands: [["items/snacks", -32, -16, -14, 22], ["charms/daisy", 33, -16, 12, 22], ["items/bottle", -37, 9, -10, 13], ["items/phone", 37, 9, 14, 14]],
   weekend: [["items/hoodie", -29, -17, -16, 30], ["items/hoodie", 31, -15, 15, 28], ["items/headphones", -36, 9, -12, 23], ["items/hoodie", 35, 16, 22, 25]],
 };
 const CENTRE = "50% 55%";

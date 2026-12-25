@@ -130,7 +130,12 @@ export function SwipeHero({ item, line, volume, saleName }: { item: CatalogItem;
                 </motion.div>
               </motion.div>
             </AnimatePresence>
-            <MadeInTag sway={swing} className="absolute top-[36%] left-[63%] text-[min(2.5vw,1.25svh,14px)] wide:top-[35%] wide:left-[64.5%] wide:text-[min(1.05vw,1.9svh)]" />
+            {/* This box is the size of the bag in the photo, so the tag always hangs off the front pocket and clears the XAAN mark. */}
+            <div className="pointer-events-none absolute inset-0 grid place-items-end justify-center [container-type:size]">
+              <div className="relative aspect-[1300/1689] w-[min(100cqw,76.97cqh)]">
+                <MadeInTag sway={swing} className="absolute top-[30%] left-[79%] -ml-[4.8em] text-[min(3cqw,2.31cqh)]" />
+              </div>
+            </div>
           </motion.div>
         </div>
 

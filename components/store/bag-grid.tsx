@@ -5,7 +5,7 @@ import { ProductCard } from "./product-card";
 
 // Close-ups that fill the grid while the shop has a single bag. Keyed by product id.
 const DETAILS: Record<string, [photo: string, title: string][]> = {
-  night: [["handle", "Grab it"], ["zip", "Zip it"], ["pocket", "Stuff it"], ["side", "Side pocket it"]],
+  night: [["logo", "Rep it"], ["top-handle", "Grab it"], ["inside", "Stuff it"], ["back-pocket", "Hide it"]],
 };
 
 export function BagGrid({ bags }: { bags: CatalogItem[] }) {

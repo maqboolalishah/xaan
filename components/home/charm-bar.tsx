@@ -17,12 +17,12 @@ const SATCHEL = { shape: "aspect-[841/703] w-[min(78vw,30rem)] wide:w-[min(38vw,
   { x: 0.945, y: 0.2 },
 ] };
 const FITS: Record<string, typeof SATCHEL> = {
-  "the-night-pack": { shape: "aspect-[1400/1707] w-[min(68vw,25rem)] wide:w-[min(34vw,49svh)]", hooks: [
-    { x: 0.557, y: 0.59 },
-    { x: 0.2, y: 0.5 },
-    { x: 0.86, y: 0.5 },
-    { x: 0.33, y: 0.22 },
-    { x: 0.06, y: 0.82 },
+  "the-night-pack": { shape: "aspect-[1300/1689] w-[min(64vw,24rem)] wide:w-[min(33vw,47svh)]", hooks: [
+    { x: 0.94, y: 0.5 },
+    { x: 0.3, y: 0.31 },
+    { x: 0.62, y: 0.29 },
+    { x: 0.06, y: 0.53 },
+    { x: 0.5, y: 0.02 },
   ] },
 };
 
