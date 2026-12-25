@@ -3,6 +3,7 @@ import { SwipeHero } from "@/components/heroes/swipe-hero";
 import { CharmBar } from "@/components/home/charm-bar";
 import { DropFeature } from "@/components/home/drop-feature";
 import { Look } from "@/components/home/look";
+import { FilmFeature } from "@/components/home/film-feature";
 import { Moods } from "@/components/home/moods";
 import { PackIt } from "@/components/home/pack-it";
 import { NewsletterForm } from "@/components/store/newsletter-form";
@@ -25,6 +26,7 @@ export default async function Home() {
     [`Here in ${s.deliveryDays}`, s.freeShippingOver ? `Delivery is ${rs(s.shippingFee)}, or free over ${rs(s.freeShippingOver)}.` : `Delivery is ${rs(s.shippingFee)}.`],
     ...(s.returnDays ? [[`${s.returnDays} days to change your mind`, "Unused, with tags. No long emails."]] : []),
   ];
+  const inFilm = catalog.find((p) => p.id === "night" && !p.locked); // the bag worn in the reel
 
   return (
     <>
@@ -42,16 +44,17 @@ export default async function Home() {
         </section>
       ) : null}
 
-      <Moods />
+      {inFilm ? <FilmFeature item={inFilm} /> : null}
       <PackIt />
+      <Moods />
       {clipOn ? <CharmBar bag={clipOn} /> : null}
 
       <section aria-labelledby="looks" className="wrap overflow-hidden py-16 md:py-24">
         <h2 id="looks" className="display text-6xl md:text-8xl">Seen outside</h2>
-        <div className="mt-8 grid gap-4 md:mt-12 md:grid-cols-[1.35fr_1fr_1fr] md:gap-5">
-          <Look look={LOOKS[0]} catalog={catalog} sizes="(min-width: 768px) 40vw, 100vw" className="h-[34rem] md:h-[44rem]" bagAt="right-[2%] bottom-[3%] w-[56%]" />
-          <Look look={LOOKS[2]} catalog={catalog} sizes="(min-width: 768px) 30vw, 100vw" className="h-[28rem] md:mt-24 md:h-[34rem]" bagAt="left-[4%] bottom-[2%] w-[60%]" />
-          <Look look={LOOKS[1]} catalog={catalog} sizes="(min-width: 768px) 30vw, 100vw" className="h-[28rem] md:h-[38rem]" bagAt="right-[4%] bottom-[2%] w-[52%]" />
+        <div className="mt-8 grid gap-4 md:mt-12 md:grid-cols-[1.35fr_1fr_1fr] md:items-start md:gap-5">
+          <Look look={LOOKS[0]} catalog={catalog} sizes="(min-width: 768px) 40vw, 100vw" />
+          <Look look={LOOKS[1]} catalog={catalog} sizes="(min-width: 768px) 30vw, 100vw" className="aspect-[3/4] md:mt-24" />
+          <Look look={LOOKS[2]} catalog={catalog} sizes="(min-width: 768px) 30vw, 100vw" />
         </div>
         <Link href="/lookbook" className="btn mt-8 bg-choc text-white">Open the lookbook</Link>
       </section>

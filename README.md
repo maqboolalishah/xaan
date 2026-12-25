@@ -32,6 +32,8 @@ The shop opens with one bag, The Night Pack. The other six sample bags are hidde
 
 The hero film is `public/hero/skate.mp4`, with its first frame in `skate.webp`. Swap both files to change it. It is a free clip from Mixkit.
 
+The "Live your life." film is `public/film/live.mp4`, cut from the brand's Instagram reel without its music (`components/home/film-feature.tsx`). It shows while The Night Pack is in the shop.
+
 "Made in Pakistan" is the swing tag in `components/made-in.tsx`, and it is also in the footer and on every bag's page.
 
 ## Before going live
@@ -51,4 +53,4 @@ The hero film is `public/hero/skate.mp4`, with its first frame in `skate.webp`. 
 - `components/home/charm-bar.tsx`: charm positions are matched to each bag photo. Adjust `hooks` in `FITS` if you change The Night Pack's front photo.
 - `design-source`: original cut-outs and the scripts that recoloured them
 
-Sample bag and lookbook photos are from Unsplash (free licence), edited.
+The hidden sample bags are from Unsplash (free licence), edited. The Night Pack, the film and the lookbook are the brand's own photos.

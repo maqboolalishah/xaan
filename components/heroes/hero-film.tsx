@@ -38,10 +38,10 @@ export function HeroFilm({ video, onChange }: { video: RefObject<HTMLVideoElemen
   );
 }
 
-export function FilmToggle({ video, playing }: { video: RefObject<HTMLVideoElement | null>; playing: boolean }) {
+export function FilmToggle({ video, playing, name = "background video" }: { video: RefObject<HTMLVideoElement | null>; playing: boolean; name?: string }) {
   return (
     <button
-      aria-label={playing ? "Pause background video" : "Play background video"}
+      aria-label={`${playing ? "Pause" : "Play"} ${name}`}
       onClick={() => (playing ? video.current?.pause() : video.current?.play())}
       className="grid size-11 place-items-center rounded-full border border-white/50 transition-colors hover:bg-white hover:text-choc"
     >
