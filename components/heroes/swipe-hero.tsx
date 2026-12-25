@@ -31,8 +31,7 @@ function Backdrop({ look, intro }: { look: Look; intro: boolean }) {
   const cls = "absolute inset-x-0 mx-auto";
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ color: look.mark }}>
-      <Wordmark animate={intro} className={`${cls} top-20 hidden w-[min(100vw-4rem,152svh)] wide:block`} />
-      <Wordmark animate={intro} layout="stack" className={`${cls} top-[4.5rem] w-[min(100vw-2rem,43svh)] wide:hidden`} />
+      <Wordmark animate={intro} className={`${cls} top-[4.25rem] w-[calc(100vw-2rem)] max-w-[40rem] wide:top-20 wide:w-[min(100vw-4rem,152svh)] wide:max-w-none`} />
     </div>
   );
 }
@@ -70,7 +69,7 @@ export function SwipeHero({ item, line, volume, saleName }: { item: CatalogItem;
       <section
         aria-roledescription={looks.length > 1 ? "carousel" : undefined}
         aria-label={looks.length > 1 ? `${item.name}, choose a colour` : item.name}
-        className="relative isolate flex h-svh min-h-[620px] flex-col overflow-hidden bg-choc text-white"
+        className="relative isolate flex h-svh min-h-[540px] wide:min-h-[620px] flex-col overflow-hidden bg-choc text-white"
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") step(1);
           if (e.key === "ArrowLeft") step(-1);
@@ -100,7 +99,7 @@ export function SwipeHero({ item, line, volume, saleName }: { item: CatalogItem;
 
         <header><HeaderBar logo={false} /></header>
 
-        <div className={`pointer-events-none absolute inset-x-0 ${item.compareAt ? "bottom-[15.25rem]" : "bottom-[13.25rem]"} z-10 mx-auto aspect-[1491/1062] w-[min(94vw,46svh)] [perspective:1200px] wide:bottom-[5svh] wide:w-[min(50vw,84svh)]`}>
+        <div className={`pointer-events-none absolute inset-x-4 top-[calc(4.25rem+min(17vw,7rem))] ${item.compareAt ? "bottom-[13.5rem]" : "bottom-[11.5rem]"} z-10 mx-auto max-w-[min(36rem,60svh)] [perspective:1200px] wide:inset-x-0 wide:top-auto wide:bottom-[5svh] wide:aspect-[1491/1062] wide:w-[min(50vw,84svh)] wide:max-w-none`}>
           <motion.div
             className="absolute inset-0"
             initial={{ y: "-130%", rotate: -14 }}
@@ -131,7 +130,7 @@ export function SwipeHero({ item, line, volume, saleName }: { item: CatalogItem;
                 </motion.div>
               </motion.div>
             </AnimatePresence>
-            <MadeInTag sway={swing} className="absolute top-[33%] left-[61%] text-[10px] wide:top-[35%] wide:left-[64.5%] wide:text-[min(1.05vw,1.9svh)]" />
+            <MadeInTag sway={swing} className="absolute top-[36%] left-[63%] text-[min(2.5vw,1.25svh,14px)] wide:top-[35%] wide:left-[64.5%] wide:text-[min(1.05vw,1.9svh)]" />
           </motion.div>
         </div>
 
@@ -142,9 +141,9 @@ export function SwipeHero({ item, line, volume, saleName }: { item: CatalogItem;
           ))}
         </div>
 
-        <div className="relative z-20 mt-auto flex flex-col gap-3 px-4 pb-5 wide:flex-row wide:items-end wide:justify-between wide:px-8 wide:pb-8">
+        <div className="relative z-20 mt-auto flex flex-col gap-2.5 px-4 pb-5 wide:flex-row wide:items-end wide:justify-between wide:px-8 wide:pb-8">
           <div className="wide:max-w-[23vw]">
-            <h1 className="display text-[2rem] wide:text-[clamp(2rem,3.5vw,4rem)]">{line}</h1>
+            <h1 className="display text-[min(7vw,2.5rem)] wide:text-[clamp(2rem,3.5vw,4rem)]">{line}</h1>
             <Link href={`/product/${item.slug}?colour=${look.id}`} className="btn mt-6 hidden h-14 rounded-full bg-lime px-8 text-lg font-semibold text-choc transition-[background-color,transform] duration-300 hover:bg-white active:scale-95 wide:inline-flex">
               Shop {item.name}
             </Link>
@@ -152,10 +151,10 @@ export function SwipeHero({ item, line, volume, saleName }: { item: CatalogItem;
 
           <div className="flex items-end justify-between gap-4 wide:flex-col wide:items-end">
             <p aria-live="polite" className="wide:text-right">
-              <span className="block text-sm whitespace-nowrap wide:text-base">{volume ? `${volume}: ` : ""}{item.name} in {look.name}</span>
-              <span className="display text-3xl wide:text-5xl">{rs(item.price)}</span>
-              {item.compareAt ? <s className="ml-2.5 text-base wide:text-lg">{rs(item.compareAt)}</s> : null}
-              {saleNote(item) ? <span className="mt-1 block text-sm font-semibold text-lime wide:text-base">{saleNote(item, saleName)}</span> : null}
+              <span className="block text-[13px] whitespace-nowrap wide:text-base">{volume ? `${volume}: ` : ""}{item.name} in {look.name}</span>
+              <span className="display text-[1.7rem] wide:text-5xl">{rs(item.price)}</span>
+              {item.compareAt ? <s className="ml-2 text-[15px] wide:text-lg">{rs(item.compareAt)}</s> : null}
+              {saleNote(item) ? <span className="block text-[13px] font-semibold text-lime wide:mt-1 wide:text-base">{saleNote(item, saleName)}</span> : null}
             </p>
             <div className="flex items-center gap-1">
               {looks.length > 1 ? <button aria-label="Previous colour" onClick={() => step(-1)} className="hidden size-11 place-items-center wide:grid"><ArrowLeft size={20} /></button> : null}
